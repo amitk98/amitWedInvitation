@@ -73,7 +73,7 @@
     Object.values(views).forEach((section) => section.classList.remove("active"));
     views[view].classList.add("active");
     document.getElementById("invBtn").classList.toggle("active", view === "invitation");
-    // document.getElementById("enBtn").classList.toggle("active", view === "en");
+    document.getElementById("enBtn").classList.toggle("active", view === "en");
     document.getElementById("bnBtn").classList.toggle("active", view === "bn");
     applyLanguage(view);
   }
