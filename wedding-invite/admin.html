@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invitation Editor</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Wedding invitation studio</p>
+      <h1>Edit key fields and soundtrack</h1>
+    </div>
+    <div class="top-actions">
+      <a class="btn ghost" href="index.html" target="_blank" rel="noopener">Open invitation</a>
+      <button class="btn ghost" id="exportBtn" type="button">Export JSON</button>
+      <button class="btn ghost" id="resetBtn" type="button">Reset defaults</button>
+      <button class="btn solid" id="saveBtn" type="button">Save changes</button>
+    </div>
+  </header>
+
+  <p class="status" id="status" hidden></p>
+
+  <div class="layout">
+    <form id="editorForm" class="editor">
+      <section>
+        <h2>Couple and event</h2>
+        <div class="grid">
+          <label>Page title <input name="pageTitle"></label>
+          <label>Event label <input name="eventLabel"></label>
+          <label>Groom name <input name="groomName"></label>
+          <label>Bride name <input name="brideName"></label>
+          <label>Groom name (বাংলা) <input name="groomNameBn"></label>
+          <label>Bride name (বাংলা) <input name="brideNameBn"></label>
+          <label>Event name <input name="eventName"></label>
+          <label>Event name (বাংলা) <input name="eventNameBn"></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Family details</h2>
+        <div class="grid">
+          <label class="wide">Host parents <input name="hostParents"></label>
+          <label class="wide">Host parents (বাংলা) <input name="hostParentsBn"></label>
+          <label class="wide">Invitation line <textarea name="hostInviteLine" rows="2"></textarea></label>
+          <label class="wide">Invitation line (বাংলা) <textarea name="hostInviteLineBn" rows="2"></textarea></label>
+          <label>Relation line <input name="relationLine"></label>
+          <label>Relation line (বাংলা) <input name="relationLineBn"></label>
+          <label class="wide">Bride family line <textarea name="brideParentsLine" rows="2"></textarea></label>
+          <label class="wide">Bride family line (বাংলা) <textarea name="brideParentsLineBn" rows="2"></textarea></label>
+          <label>Invocation <input name="invocation"></label>
+          <label>Invocation (বাংলা) <input name="invocationBn"></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Date, time, and venue</h2>
+        <div class="grid">
+          <label>Start date and time <input name="eventStartIso" type="datetime-local"></label>
+          <label>End date and time <input name="eventEndIso" type="datetime-local"></label>
+          <label>Timezone <input name="timezone"></label>
+          <label>Date display <input name="dateDisplay"></label>
+          <label>Date display (বাংলা) <input name="dateDisplayBn"></label>
+          <label>Time display <input name="timeDisplay"></label>
+          <label>Time display (বাংলা) <input name="timeDisplayBn"></label>
+          <label>Countdown date label <input name="countdownDateLabel"></label>
+          <label>Countdown date label (বাংলা) <input name="countdownDateLabelBn"></label>
+          <label>Venue name <input name="venueName"></label>
+          <label>Venue name (বাংলা) <input name="venueNameBn"></label>
+          <label>Venue address <input name="venueAddress"></label>
+          <label>Venue address (বাংলা) <input name="venueAddressBn"></label>
+          <label class="wide">Full calendar location <input name="venueLocationFull"></label>
+          <label class="wide">Google Maps URL <input name="mapUrl"></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Contact and calendar</h2>
+        <div class="grid">
+          <label>Contact display <input name="contactDisplay"></label>
+          <label>Contact display (বাংলা) <input name="contactDisplayBn"></label>
+          <label>Call number <input name="callNumber"></label>
+          <label>WhatsApp number <input name="whatsappNumber"></label>
+          <label class="wide">WhatsApp message <textarea name="whatsappMessage" rows="3"></textarea></label>
+          <label class="wide">Calendar title <input name="calendarTitle"></label>
+          <label class="wide">Calendar description <textarea name="calendarDescription" rows="2"></textarea></label>
+          <label class="wide">Save the date text <textarea name="saveTheDateText" rows="2"></textarea></label>
+          <label class="wide">Save the date text (বাংলা) <textarea name="saveTheDateTextBn" rows="2"></textarea></label>
+          <label>Countdown title <input name="countdownTitle"></label>
+          <label>Countdown title (বাংলা) <input name="countdownTitleBn"></label>
+          <label>Countdown subtitle <input name="countdownSubtitle"></label>
+          <label>Countdown subtitle (বাংলা) <input name="countdownSubtitleBn"></label>
+          <label>Closing line <input name="closingLine"></label>
+          <label>Closing line (বাংলা) <input name="closingLineBn"></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Invitation artwork</h2>
+        <p class="help">Upload a poster to replace the designed invitation card. Leave empty to keep the text invitation.</p>
+        <div class="media-row">
+          <input id="posterInput" type="file" accept="image/*">
+          <button class="btn ghost" id="clearPosterBtn" type="button">Remove poster</button>
+        </div>
+        <p class="file-name" id="posterName">No custom poster</p>
+        <img id="posterPreview" class="poster-preview" alt="" hidden>
+      </section>
+
+      <section>
+        <h2>Soundtrack</h2>
+        <p class="help">Upload an MP3, WAV, OGG, or M4A file. Guests hear this track on the invitation page.</p>
+        <div class="media-row">
+          <input id="musicInput" type="file" accept="audio/*">
+          <button class="btn ghost" id="clearMusicBtn" type="button">Restore default track</button>
+        </div>
+        <p class="file-name" id="musicName">Default instrumental</p>
+        <label class="volume">Volume
+          <input id="musicVolume" name="musicVolume" type="range" min="0" max="1" step="0.05">
+          <span id="volumeValue">50%</span>
+        </label>
+        <audio id="musicPreview" controls></audio>
+      </section>
+
+      <section>
+        <h2>Import saved details</h2>
+        <p class="help">Load a previously exported wedding.json file into this editor.</p>
+        <input id="importInput" type="file" accept="application/json">
+      </section>
+    </form>
+
+    <aside class="preview">
+      <div class="preview-head">
+        <h2>Live preview</h2>
+        <button class="btn ghost" id="refreshPreview" type="button">Refresh</button>
+      </div>
+      <iframe id="previewFrame" title="Invitation preview" src="index.html"></iframe>
+    </aside>
+  </div>
+
+  <script src="js/defaults.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
