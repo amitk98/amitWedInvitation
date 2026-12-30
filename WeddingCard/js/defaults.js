@@ -1,3 +1,5 @@
+// Edit every invitation attribute in this file.
+// The invitation page reads these values directly. There is no database.
 window.DEFAULT_WEDDING = {
   pageTitle: "Reception Ceremony | Amit & Eshika",
   eventLabel: "WEDDING RECEPTION",
@@ -50,5 +52,8 @@ window.DEFAULT_WEDDING = {
   musicVolume: 0.5,
   musicFileName: "Default instrumental",
   posterFileName: "invitation-dummy.png",
-  videoFileName: "invitation-dummy.mp4"
+  videoFileName: "invitation-dummy.mp4",
+  posterSrc: "assets/invitation-dummy.png",
+  videoSrc: "assets/invitation-dummy.mp4",
+  soundtrackSrc: "assets/soundtrack.wav"
 };

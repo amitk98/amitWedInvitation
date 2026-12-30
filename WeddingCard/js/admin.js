@@ -2,22 +2,12 @@
   const form = document.getElementById("editorForm");
   const status = document.getElementById("status");
   const preview = document.getElementById("previewFrame");
-  const posterInput = document.getElementById("posterInput");
-  const videoInput = document.getElementById("videoInput");
-  const musicInput = document.getElementById("musicInput");
   const importInput = document.getElementById("importInput");
   const volumeInput = document.getElementById("musicVolume");
   const volumeValue = document.getElementById("volumeValue");
   const musicPreview = document.getElementById("musicPreview");
 
   let current = window.WeddingStore.clone(window.DEFAULT_WEDDING);
-  let pendingPoster = null;
-  let pendingVideo = null;
-  let pendingSoundtrack = null;
-  let clearPoster = false;
-  let clearVideo = false;
-  let clearSoundtrack = false;
-  let previewUrls = [];
 
   function showStatus(message) {
     status.hidden = false;
@@ -98,14 +88,31 @@
     return next;
   }
 
-  function rememberUrl(url) {
-    previewUrls.push(url);
-    return url;
+  function updateMediaPreview(config) {
+    const posterPreview = document.getElementById("posterPreview");
+    if (config.posterSrc) {
+      posterPreview.hidden = false;
+      posterPreview.src = config.posterSrc;
+    } else {
+      posterPreview.hidden = true;
+      posterPreview.removeAttribute("src");
+    }
+
+    const videoPreview = document.getElementById("videoPreview");
+    if (config.videoSrc) {
+      videoPreview.hidden = false;
+      videoPreview.src = config.videoSrc;
+    } else {
+      videoPreview.hidden = true;
+      videoPreview.removeAttribute("src");
+    }
+
+    musicPreview.src = config.soundtrackSrc || "assets/soundtrack.wav";
   }
 
-  function revokePreviewUrls() {
-    previewUrls.forEach((url) => URL.revokeObjectURL(url));
-    previewUrls = [];
+  function sendPreview(config) {
+    if (!preview.contentWindow) return;
+    preview.contentWindow.postMessage({ type: "wedding-preview", config }, window.location.origin);
   }
 
   function refreshPreview() {
@@ -116,147 +123,67 @@
     const state = await window.WeddingStore.loadWedding();
     current = state.config;
     fillForm(current);
-    document.getElementById("posterName").textContent = state.posterName || "No invitation image";
-    document.getElementById("videoName").textContent = state.videoName || "No invitation video";
-    document.getElementById("musicName").textContent = state.soundtrackName;
-    const posterPreview = document.getElementById("posterPreview");
-    if (state.posterUrl) {
-      posterPreview.hidden = false;
-      posterPreview.src = state.posterUrl;
-    } else {
-      posterPreview.hidden = true;
-    }
-    const videoPreview = document.getElementById("videoPreview");
-    if (state.videoUrl) {
-      videoPreview.hidden = false;
-      videoPreview.src = state.videoUrl;
-    } else {
-      videoPreview.hidden = true;
-      videoPreview.removeAttribute("src");
-    }
-    musicPreview.src = state.soundtrackUrl;
+    updateMediaPreview(current);
+  }
+
+  function parseImportedFile(text) {
+    const trimmed = text.trim();
+    if (trimmed.startsWith("{")) return JSON.parse(trimmed);
+    const sandbox = {};
+    const readDefaults = new Function("window", trimmed + "\nreturn window.DEFAULT_WEDDING;");
+    const imported = readDefaults(sandbox);
+    if (!imported || typeof imported !== "object") throw new Error("Unsupported file");
+    return imported;
   }
 
   volumeInput.addEventListener("input", () => {
     volumeValue.textContent = Math.round(Number(volumeInput.value) * 100) + "%";
+    sendPreview(readForm());
   });
 
-  posterInput.addEventListener("change", () => {
-    const file = posterInput.files[0];
-    if (!file) return;
-    pendingPoster = file;
-    clearPoster = false;
-    document.getElementById("posterName").textContent = file.name;
-    const posterPreview = document.getElementById("posterPreview");
-    posterPreview.hidden = false;
-    posterPreview.src = rememberUrl(URL.createObjectURL(file));
+  form.addEventListener("input", () => {
+    const next = readForm();
+    updateMediaPreview(next);
+    sendPreview(next);
   });
 
-  videoInput.addEventListener("change", () => {
-    const file = videoInput.files[0];
-    if (!file) return;
-    pendingVideo = file;
-    clearVideo = false;
-    document.getElementById("videoName").textContent = file.name;
-    const videoPreview = document.getElementById("videoPreview");
-    videoPreview.hidden = false;
-    videoPreview.src = rememberUrl(URL.createObjectURL(file));
-  });
-
-  musicInput.addEventListener("change", () => {
-    const file = musicInput.files[0];
-    if (!file) return;
-    pendingSoundtrack = file;
-    clearSoundtrack = false;
-    document.getElementById("musicName").textContent = file.name;
-    musicPreview.src = rememberUrl(URL.createObjectURL(file));
-  });
-
-  document.getElementById("clearPosterBtn").addEventListener("click", () => {
-    pendingPoster = null;
-    clearPoster = true;
-    posterInput.value = "";
-    document.getElementById("posterName").textContent = "invitation-dummy.png";
-    const posterPreview = document.getElementById("posterPreview");
-    posterPreview.hidden = false;
-    posterPreview.src = "assets/invitation-dummy.png";
-  });
-
-  document.getElementById("clearVideoBtn").addEventListener("click", () => {
-    pendingVideo = null;
-    clearVideo = true;
-    videoInput.value = "";
-    document.getElementById("videoName").textContent = "invitation-dummy.mp4";
-    const videoPreview = document.getElementById("videoPreview");
-    videoPreview.hidden = false;
-    videoPreview.src = "assets/invitation-dummy.mp4";
-  });
-
-  document.getElementById("clearMusicBtn").addEventListener("click", () => {
-    pendingSoundtrack = null;
-    clearSoundtrack = true;
-    musicInput.value = "";
-    document.getElementById("musicName").textContent = "Default instrumental";
-    musicPreview.src = "assets/soundtrack.wav";
-  });
-
-  document.getElementById("saveBtn").addEventListener("click", async () => {
+  document.getElementById("saveBtn").addEventListener("click", () => {
     current = readForm();
-    current.posterFileName = pendingPoster ? pendingPoster.name : (clearPoster ? "" : current.posterFileName);
-    current.videoFileName = pendingVideo ? pendingVideo.name : (clearVideo ? "" : current.videoFileName);
-    current.musicFileName = pendingSoundtrack ? pendingSoundtrack.name : (clearSoundtrack ? "Default instrumental" : current.musicFileName);
-    await window.WeddingStore.saveWedding(current, {
-      poster: pendingPoster,
-      video: pendingVideo,
-      soundtrack: pendingSoundtrack,
-      clearPoster,
-      clearVideo,
-      clearSoundtrack
-    });
-    pendingPoster = null;
-    pendingVideo = null;
-    pendingSoundtrack = null;
-    clearPoster = false;
-    clearVideo = false;
-    clearSoundtrack = false;
-    showStatus("Saved. The invitation page now uses these details and soundtrack.");
-    refreshPreview();
+    window.WeddingStore.downloadDefaults(current);
+    showStatus("defaults.js downloaded. Replace WeddingCard/js/defaults.js with that file, then refresh the invitation.");
   });
 
   document.getElementById("resetBtn").addEventListener("click", async () => {
-    if (!window.confirm("Reset all invitation fields, image, video, and soundtrack to the defaults?")) return;
-    await window.WeddingStore.resetWedding();
-    pendingPoster = null;
-    pendingVideo = null;
-    pendingSoundtrack = null;
-    clearPoster = false;
-    clearVideo = false;
-    clearSoundtrack = false;
     await hydrate();
-    showStatus("Defaults restored.");
+    showStatus("Reloaded values from js/defaults.js.");
     refreshPreview();
   });
 
   document.getElementById("exportBtn").addEventListener("click", () => {
     window.WeddingStore.downloadJson(readForm());
-    showStatus("wedding.json downloaded.");
+    showStatus("wedding.json downloaded. The invitation still reads js/defaults.js.");
   });
 
   importInput.addEventListener("change", async () => {
     const file = importInput.files[0];
     if (!file) return;
     try {
-      const imported = JSON.parse(await file.text());
+      const imported = parseImportedFile(await file.text());
       current = window.WeddingStore.mergeConfig(window.DEFAULT_WEDDING, imported);
       fillForm(current);
-      showStatus("Imported details. Click Save changes to apply them.");
+      updateMediaPreview(current);
+      sendPreview(current);
+      showStatus("Imported details. Download defaults.js and replace js/defaults.js to publish them.");
     } catch (error) {
-      showStatus("That file could not be read as wedding.json.");
+      showStatus("That file could not be read as wedding.json or defaults.js.");
     }
   });
 
+  preview.addEventListener("load", () => {
+    sendPreview(readForm());
+  });
+
   document.getElementById("refreshPreview").addEventListener("click", refreshPreview);
-  window.addEventListener("beforeunload", revokePreviewUrls);
 
   hydrate();
 })();
