@@ -49,6 +49,6 @@ window.DEFAULT_WEDDING = {
   closingLineBn: "ভালোবাসাসহ, রক্তিম ও সুপর্ণা ❤️",
   musicVolume: 0.5,
   musicFileName: "Default instrumental",
-  posterFileName: "invitation.png",
+  posterFileName: "invitation-dummy.png",
   videoFileName: "invitation-dummy.mp4"
 };
