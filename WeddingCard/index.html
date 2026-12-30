@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedding Invitation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Noto+Serif+Bengali:wght@500;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/invite.css">
+</head>
+<body class="is-sealed">
+  <div class="envelope-intro" id="envelopeIntro" aria-hidden="true">
+    <div class="envelope">
+      <div class="envelope-letter">
+        <div class="letter-title" id="introNames">Raktim &amp; Suparna</div>
+        <div class="letter-subtitle" id="introEvent">WEDDING RECEPTION</div>
+      </div>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">❤</div>
+    </div>
+    <p class="envelope-hint">You are cordially invited...</p>
+  </div>
+
+  <audio id="weddingMusic" loop preload="auto"></audio>
+
+  <div class="controls">
+    <button class="music-button" id="musicButton" type="button">🔊 Mute</button>
+    <button type="button" id="invBtn" class="active">Invitation</button>
+    <button type="button" id="enBtn">English</button>
+    <button type="button" id="bnBtn">বাংলা</button>
+    <button type="button" id="printBtn">Print</button>
+  </div>
+
+  <main class="invite">
+    <span class="corner tl">❧</span>
+    <span class="corner tr">❧</span>
+    <span class="corner bl">❧</span>
+    <span class="corner br">❧</span>
+
+    <header class="invite-head">
+      <p class="couple-kicker" id="headerNames">Raktim &amp; Suparna</p>
+      <p class="event-kicker" id="headerEvent">WEDDING RECEPTION</p>
+      <p class="ornament">✧ ✧</p>
+    </header>
+
+    <section class="view active" id="invitationView">
+      <div class="media-stack">
+        <img id="invitationImage" class="invitation-image" alt="Wedding invitation" hidden>
+        <video id="invitationVideo" class="invitation-video" controls playsinline preload="metadata" hidden></video>
+        <p class="media-empty" id="invitationMediaEmpty">Add the invitation image and video from Edit invitation. The video plays here on this page.</p>
+      </div>
+    </section>
+
+    <section class="view" id="englishView">
+      <article class="text-invite">
+        <p class="invocation" data-field="invocation"></p>
+        <p class="parents" data-field="hostParents"></p>
+        <p class="invite-line" data-field="hostInviteLine"></p>
+        <p class="event-name" data-field="eventName"></p>
+        <p class="relation" data-field="relationLine"></p>
+        <h1 class="script-name" data-field="groomName"></h1>
+        <p class="with-word">with</p>
+        <h2 class="script-name bride" data-field="brideName"></h2>
+        <p class="bride-parents" data-field="brideParentsLine"></p>
+        <p class="date-line" data-field="dateDisplay"></p>
+        <p class="time-line" data-field="timeDisplay"></p>
+        <p class="venue-label">✧ Venue ✧</p>
+        <p class="venue-name" data-field="venueName"></p>
+        <p class="venue-address" data-field="venueAddress"></p>
+        <div class="qr-block">
+          <img id="venueQREn" class="venue-qr" alt="Venue map QR code">
+          <a id="mapLinkEn" class="map-link" target="_blank" rel="noopener">Get Directions</a>
+        </div>
+        <p class="contact-line">Contact: <span data-field="contactDisplay"></span></p>
+      </article>
+    </section>
+
+    <section class="view" id="bengaliView">
+      <article class="text-invite bn">
+        <p class="invocation" data-field="invocationBn"></p>
+        <p class="parents" data-field="hostParentsBn"></p>
+        <p class="invite-line" data-field="hostInviteLineBn"></p>
+        <p class="event-name" data-field="eventNameBn"></p>
+        <p class="relation" data-field="relationLineBn"></p>
+        <h1 class="script-name" data-field="groomNameBn"></h1>
+        <p class="with-word">এর সঙ্গে</p>
+        <h2 class="script-name bride" data-field="brideNameBn"></h2>
+        <p class="bride-parents" data-field="brideParentsLineBn"></p>
+        <p class="date-line" data-field="dateDisplayBn"></p>
+        <p class="time-line" data-field="timeDisplayBn"></p>
+        <p class="venue-label">✧ অনুষ্ঠানস্থল ✧</p>
+        <p class="venue-name" data-field="venueNameBn"></p>
+        <p class="venue-address" data-field="venueAddressBn"></p>
+        <div class="qr-block">
+          <img id="venueQRBn" class="venue-qr" alt="অনুষ্ঠানস্থলের মানচিত্র">
+          <a id="mapLinkBn" class="map-link" target="_blank" rel="noopener">রাস্তা দেখুন</a>
+        </div>
+        <p class="contact-line">যোগাযোগ: <span data-field="contactDisplayBn"></span></p>
+      </article>
+    </section>
+
+    <section class="panel" id="countdownSection">
+      <h2 id="countdownTitle">Counting Down to Our Special Day</h2>
+      <p class="muted" id="countdownSubtitle">The celebration of Raktim &amp; Suparna</p>
+      <div class="countdown" id="countdown">
+        <div><strong id="cdDays">00</strong><span id="cdDaysLabel">Days</span></div>
+        <div><strong id="cdHours">00</strong><span id="cdHoursLabel">Hours</span></div>
+        <div><strong id="cdMinutes">00</strong><span id="cdMinutesLabel">Minutes</span></div>
+        <div><strong id="cdSeconds">00</strong><span id="cdSecondsLabel">Seconds</span></div>
+      </div>
+      <p class="expired" id="countdownExpired" hidden>✧ The Celebration Has Begun! ✧</p>
+      <p class="muted" id="countdownDateLabel">28 January 2027 | 6:00 PM</p>
+    </section>
+
+    <section class="panel">
+      <h2 id="saveTitle">✧ Save the Date ✧</h2>
+      <p class="muted" id="saveText"></p>
+      <div class="actions">
+        <a class="btn solid" id="googleCalendar" target="_blank" rel="noopener">Add to Google Calendar</a>
+        <button class="btn ghost" id="downloadCalendar" type="button">Download Calendar Event</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="touchTitle">✧ Get in Touch ✧</h2>
+      <div class="actions">
+        <a class="btn solid" id="callLink">Call Us</a>
+        <a class="btn ghost" id="whatsappLink" target="_blank" rel="noopener">WhatsApp Us</a>
+      </div>
+      <p class="closing" id="closingLine"></p>
+    </section>
+  </main>
+
+  <p class="owner-link"><a href="admin.html">Edit invitation</a></p>
+
+  <script src="js/defaults.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/invite.js"></script>
+</body>
+</html>
