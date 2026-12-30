@@ -314,10 +314,15 @@
       if (musicAllowed() && musicEnabled && music.paused) startMusic();
     }, { once: true });
 
-    window.addEventListener("storage", async (event) => {
-      if (event.key === "weddingInvite.updatedAt") {
-        render(await window.WeddingStore.loadWedding());
-      }
+    window.addEventListener("message", async (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (!event.data || event.data.type !== "wedding-preview" || !event.data.config) return;
+      const previewState = await window.WeddingStore.loadWedding();
+      previewState.config = window.WeddingStore.mergeConfig(previewState.config, event.data.config);
+      previewState.posterUrl = previewState.config.posterSrc || "";
+      previewState.videoUrl = previewState.config.videoSrc || "";
+      previewState.soundtrackUrl = previewState.config.soundtrackSrc || "assets/soundtrack.wav";
+      render(previewState);
     });
   }
 
